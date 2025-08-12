@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int         @id @default(autoincrement())
+  name       String
+  email      String      @unique
+  password   String
+  level      UserLevel   @default(BASIC)
+  createdAt  DateTime    @default(now())
+  verify     Boolean     @default(false)
+
+  userTypes  UserType[]  // un usuario puede tener muchos UserType
+  restaurants Restaurant[] // un usuario puede tener muchos restaurantes (opcional)
+  hotel    Hotel[]     // ejemplo de otro modelo opcional
+
+}
+model AdminToken{
+  id     Int   @id 
+  token  String
+  used   Boolean
+  createdAt DateTime  @default(now())
+  level    UserLevel
+}
+
+model UserType {
+  id     Int   @id @default(autoincrement())
+  type   Type
+  userId Int
+  user   User  @relation(fields: [userId], references: [id])
+}
+
+model Carrusel{
+    id            Int       @id @default(autoincrement())
+    urlimage      String
+    imagenid      String
+    colorbutton   String
+    txtbutton     String
+    title         String
+    description   String
+    path          String
+}
+
+model Tours{
+  id            Int       @id @default(autoincrement())
+  name          String
+  imagenid      String
+  urlimage      String
+  highlights    Json
+  description   String
+}
+
+model Restaurant {
+  id        Int       @id @default(autoincrement())
+  name      String
+  menus     Menu[]
+  ownerId   Int
+  owner     User      @relation(fields: [ownerId], references: [id])
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Menu {
+  id           Int          @id @default(autoincrement())
+  name         String
+  type         MenuType
+  restaurant   Restaurant   @relation(fields: [restaurantId], references: [id])
+  restaurantId Int
+  items        MenuItem[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model MenuItem {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String?
+  imageUrl    String?
+  price       Float?
+  menu        Menu      @relation(fields: [menuId], references: [id])
+  menuId      Int
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Hotel {
+  id        Int      @id @default(autoincrement())
+  name      String
+  services  String?   // puedes poner JSON si quieres lista de servicios
+  ownerId   Int
+  owner     User     @relation(fields: [ownerId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+enum MenuType {
+  SIMPLE
+  IMAGE
+}
+
+enum Type {
+  HOSPEDAJE
+  RESTAURANTE
+  TRANSPORTE
+  TOURS
+}
+
+enum UserLevel {
+  ADMIN
+  ULTRA
+  PLUS
+  BASIC
+  DISABLED
+}
